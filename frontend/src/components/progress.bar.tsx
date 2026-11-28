@@ -29,7 +29,6 @@ export const ProgressBar = ({data, color}: ProgressProps) => {
     const iterDiff = prev?.iteration ? data.current - prev.iteration : -1
     const remaining = ((data.total - data.current) * timeDiff) / iterDiff
     prevValue.current = {elapsed: now, iteration: data.current, remaining}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
   if (!data.name) return null
   const nDigits = Math.ceil(Math.log10(data.total))

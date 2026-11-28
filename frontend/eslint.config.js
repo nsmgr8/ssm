@@ -28,6 +28,7 @@ export default tseslint.config(
           caughtErrorsIgnorePattern: '^_',
         },
       ],
+      'no-unsafe-optional-chaining': ['warn'],
     },
   }
 )

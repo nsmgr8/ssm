@@ -8,7 +8,8 @@ import {fitToGrid} from '../hooks/grid.fit'
 import {showCard} from '../stores'
 import {ports} from '../assets/ports.json'
 import {setSelectedStation} from '../stores/stations'
-import {runParams, RunParams} from './run.params'
+import {RunParams} from './run.params'
+import {setRunParams} from '../stores/run.params'
 
 export const CoastsCard = () => {
   return (
@@ -53,7 +54,7 @@ const loadCoasts = loadFile({
   async onLoad(e: ProgressEvent<FileReader>, fileIndex: number) {
     const {surge, tide, ...data} = JSON.parse(e.target?.result as string)
     const key = surge && tide ? 'both' : surge ? 'surge' : tide ? 'tide' : 'none'
-    runParams.value = {...data.grid_params, ...data.run_params}
+    setRunParams(data)
     if (fileIndex === 0) {
       await setupGrid(data.grid_params, data.grid)
       stormData.value = data.storm

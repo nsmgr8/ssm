@@ -1,5 +1,5 @@
 import {EChartsOption} from 'echarts'
-import {chartData, coastLevelMax, coastLevelMin, observed} from '../stores/coast'
+import {chartData, observed} from '../stores/coast'
 import {gridMatrix, selectedPoint} from '../stores/grid'
 import {currentStormLocation, stormLocations, stormName} from '../stores/storm'
 import {RunType, runTypes} from '../stores/zeta'

@@ -3,6 +3,7 @@ import {gridConfig, gridPoints} from '../stores/grid'
 import {stormData} from '../stores/storm'
 import {api} from '../utils/api'
 import {FormInput} from './form.input'
+import {RunConfig} from '../stores/run.params'
 
 const runParams = [
   {name: 'dt', label: 'Time interval (seconds)', value: 60},
@@ -25,13 +26,6 @@ export const RunProgram = () => {
   )
 }
 
-type RunConfig = {
-  dt: number
-  store_dt: number
-  tide_amplitude: number
-  tide_phase: number
-  zeta0: number
-}
 type RunFormData = Iterable<[keyof RunConfig, string]>
 
 const run = async (event: FormEvent<HTMLFormElement>) => {

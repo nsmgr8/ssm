@@ -7,8 +7,8 @@ import numpy as np
 from tqdm import tqdm
 from websockets.sync import client as wsclient
 
-from app_types import Grid, GridParams, IncludeFlags, RunParams, Storm
 from consts import STORM_FOLDER
+from models import Grid, GridParams, IncludeFlags, RunParams, Storm
 
 np.seterr(over="raise")
 
@@ -23,6 +23,10 @@ Cf, Cd = 2.6e-3, 2.8e-3
 RHO_AIR, RHO_OCEAN = 1.226, 1025
 
 TIDE_PERIOD = 12.4 * 60 * 60
+
+
+class NoStormExtrapolation(Exception):
+    pass
 
 
 def rmse(a, b):
@@ -117,12 +121,19 @@ class EllipticSurgeModel:
             )
 
     def save_output(self, include, storm_locations):
-        output_name_parts = ["{name}", "json"]
+        output_name_parts = [
+            "{name}",
+            f"dt={self.run_params.dt}",
+            f"amp={self.run_params.tide_amplitude}",
+            f"phase={self.run_params.tide_phase}",
+            f"zeta0={self.run_params.zeta0}",
+            "json",
+        ]
         if include.tide:
             output_name_parts.insert(1, "tide")
         if include.surge:
             output_name_parts.insert(1, "surge")
-        if len(output_name_parts) == 2:
+        if not any((include.tide, include.surge)):
             output_name_parts.insert(1, "none")
         output_name = ".".join(output_name_parts)
 
@@ -496,8 +507,7 @@ class EllipticSurgeModel:
     def store_peaks(self):
         for i in range(self.m):
             for j in range(self.n):
-                if self.zeta2[i, j] > self.peaks[i, j]:
-                    self.peaks[i, j] = self.zeta2[i, j]
+                self.peaks[i, j] = max(self.peaks[i, j], self.zeta2[i, j])
 
     def store_test_values(self):
         if not getattr(self, "test_locations", None):
@@ -509,8 +519,8 @@ class EllipticSurgeModel:
 
         for i, j in self.test_locations:
             try:
-                zeta = [x for x in self.test_zetas if x["row"] == i and x["column"] == j][0]
-            except IndexError:
+                zeta = next(x for x in self.test_zetas if x["row"] == i and x["column"] == j)
+            except StopIteration:
                 self.test_zetas.append(
                     zeta := {
                         "row": i,
@@ -549,7 +559,7 @@ class EllipticSurgeModel:
                 lat = a.latitude + (b.latitude - a.latitude) * seconds_from_a / diff
                 lng = a.longitude + (b.longitude - a.longitude) * seconds_from_a / diff
                 return lng, lat
-        raise Exception("Storm data extrapolation not implemented")
+        raise NoStormExtrapolation()
 
     def geo_dst_from_src(self, d, bearing):
         d = abs(d)

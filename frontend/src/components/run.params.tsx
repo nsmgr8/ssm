@@ -1,5 +1,5 @@
-import {signal} from '@preact/signals-react'
 import {formattedLngLat} from '../utils/formats'
+import {runParams} from '../stores/run.params'
 
 export const RunParams = () => {
   const params = runParams.value
@@ -57,5 +57,3 @@ export const RunParams = () => {
     )
   )
 }
-
-export const runParams = signal({} as any)

@@ -20,7 +20,8 @@ import {fitToGrid} from '../hooks/grid.fit'
 import {showCard} from '../stores'
 import {availableBands, colorBands} from '../utils/colors'
 import {ColorBands} from './contour.bands'
-import {runParams, RunParams} from './run.params'
+import {RunParams} from './run.params'
+import {setRunParams, RunConfig} from '../stores/run.params'
 
 export const ZetaCard = () => {
   return (
@@ -151,7 +152,7 @@ type ZetaRaw = {
     data: [number, number, number][]
   }[]
   grid_params: GridConfig
-  run_params: any
+  run_params: RunConfig
   grid: GridPoint[][]
   storm: StormData
   store_dt: number
@@ -165,7 +166,7 @@ const loadZeta = loadFile({
     const {surge, tide, ...data} = JSON.parse(e.target?.result as string) as ZetaRaw
     const key = surge && tide ? 'both' : surge ? 'surge' : tide ? 'tide' : null
     if (!key) return
-    runParams.value = {...data.grid_params, ...data.run_params}
+    setRunParams(data)
     let [minVal, maxVal] = [zetaMin.value, zetaMax.value]
     data.zetas.forEach(({data: d}, index) =>
       d.forEach((v) => {

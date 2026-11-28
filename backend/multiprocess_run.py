@@ -1,7 +1,7 @@
 from multiprocessing import Process
 
-from app_types import Grid, GridParams, IncludeFlags, RunParams, Storm
 from elliptic_ssm import EllipticSurgeModel
+from models import Grid, GridParams, IncludeFlags, RunParams, Storm
 
 
 def main(

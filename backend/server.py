@@ -1,11 +1,11 @@
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, WebSocket, websockets
 from fastapi.middleware.cors import CORSMiddleware
 
-import app_types as types
 import consts
+from models import Grid, GridConfig, GridParams, RunParams, Storm
 from multiprocess_run import start
 
 app = FastAPI()
@@ -19,8 +19,8 @@ app.add_middleware(
 
 
 @app.post("/grid-config")
-def save_map(name: str, grid: types.GridConfig):
-    fname = ".".join(("grid", name, datetime.now().isoformat().replace(":", "-"), "json"))
+def save_map(name: str, grid: GridConfig):
+    fname = ".".join(("grid", name, datetime.now(UTC).isoformat().replace(":", "-"), "json"))
     with open(consts.GRIDS_FOLDER / fname, "w") as fp:
         json.dump(grid.model_dump(), fp, indent=2)
     return {"success": True}
@@ -28,10 +28,10 @@ def save_map(name: str, grid: types.GridConfig):
 
 @app.post("/run")
 def run(
-    grid: types.Grid,
-    grid_params: types.GridParams,
-    run_params: types.RunParams,
-    storm: types.Storm,
+    grid: Grid,
+    grid_params: GridParams,
+    run_params: RunParams,
+    storm: Storm,
 ):
     start(grid=grid, grid_params=grid_params, run_params=run_params, storm=storm)
     return {"status": "started"}
